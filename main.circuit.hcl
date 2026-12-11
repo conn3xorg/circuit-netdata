@@ -19,6 +19,13 @@ data "conn3x_host" "facts" {
       condition     = contains(["debian", "redhat"], self.os_family)
       error_message = "Host ${each.key} runs ${self.os_id}, from the ${self.os_family} family. This circuit supports the Debian and Red Hat families."
     }
+
+    # Netdata's repository is per distribution and release codename, so a
+    # Debian derivative such as Linux Mint stops here.
+    postcondition {
+      condition     = self.os_family != "debian" || contains(["debian", "ubuntu"], self.os_id)
+      error_message = "Host ${each.key} runs ${self.os_id}, a Debian derivative. This circuit builds Netdata's repository from the distribution and its release, so it supports Debian and Ubuntu only."
+    }
   }
 }
 
