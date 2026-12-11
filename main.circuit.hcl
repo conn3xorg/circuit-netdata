@@ -12,6 +12,14 @@ data "conn3x_host" "facts" {
     jump_hosts       = try(each.value.jump_hosts, null)
     known_hosts_file = var.ssh_known_hosts_file
   }
+
+  lifecycle {
+    # The branches below know only Debian and Red Hat, so stop the rest here.
+    postcondition {
+      condition     = contains(["debian", "redhat"], self.os_family)
+      error_message = "Host ${each.key} runs ${self.os_id}, from the ${self.os_family} family. This circuit supports the Debian and Red Hat families."
+    }
+  }
 }
 
 locals {
