@@ -99,7 +99,7 @@ jobs:
           systemctl is-active netdata
           test -e /etc/netdata/.opt-out-from-anonymous-statistics
           for _ in $(seq 60); do curl -sf http://127.0.0.1:19999/api/v1/info > /tmp/info && break; sleep 1; done
-          grep -Eq '"version": ?"v2.12.2"' /tmp/info
+          grep -Eq '"version": ?"v2.13.1"' /tmp/info
           grep -Eq '"agent-claimed": ?false' /tmp/info
           test ! -e /etc/netdata/claim.conf
           # A freshly started agent has no samples for a moment.

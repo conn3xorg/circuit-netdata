@@ -166,7 +166,7 @@ The circuit installs from the repository directly rather than through Netdata's 
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `netdata_version` | string | `"2.12.2"` | Netdata Agent release to install. Raising it upgrades in place. |
+| `netdata_version` | string | `"2.13.1"` | Netdata Agent release to install. Raising it upgrades in place. |
 | `bind_to` | string | `"127.0.0.1"` | `[web] bind to`: addresses the dashboard and API listen on, separated by spaces, or `"*"` for all. A parent needs one its children can reach. |
 | `port` | number | `19999` | `[web] default port`. |
 | `db_mode` | string | `"dbengine"` | `[db] db`: `dbengine` keeps metrics on disk, `ram` in memory only, and `none` keeps nothing, for a child that streams everything. |
@@ -196,13 +196,13 @@ Requires Conn3x v0.6.9 or later and systemd on each host, which must reach `repo
 
 The circuit picks Netdata's repository by distribution and release, and knows the ones Netdata publishes stable packages for: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04, Rocky Linux, AlmaLinux, RHEL and Fedora, on amd64 and arm64. The ones it was tried on are under [Tested on](#tested-on).
 
-Fedora 45 isn't supported yet: on 29 October 2026, Netdata's stable repository had packages for Fedora 43 and 44 but not 45, so an apply there fails at the package. It should work once Netdata publishes them, with no change here.
+Fedora 45 needs Netdata 2.13.0 or later: Netdata's stable repository has no Fedora 45 packages for earlier releases, so an older `netdata_version` there fails at the package.
 
 ## Tested on
 
-Rocky Linux 10, Ubuntu 24.04, Debian 13 and Debian 12. CI applies [examples/local](examples/local), a parent and a child container, to each on amd64. It checks that the second plan has no changes; that the child runs Netdata 2.12.2, answers `/api/v1/info` on `127.0.0.1:19999` and returns per-second `system.cpu` points from `/api/v1/data`; that the opt-out file is there and the Agent isn't claimed; that the parent can't reach the child's port; and that the child shows up in the parent's `/api/v2/nodes` with its own data. Then the child's container restarts, the parent gets fresh samples from it again, and the plan has no changes.
+Rocky Linux 10, Ubuntu 24.04, Debian 13 and Debian 12. CI applies [examples/local](examples/local), a parent and a child container, to each on amd64. It checks that the second plan has no changes; that the child runs Netdata 2.13.1, answers `/api/v1/info` on `127.0.0.1:19999` and returns per-second `system.cpu` points from `/api/v1/data`; that the opt-out file is there and the Agent isn't claimed; that the parent can't reach the child's port; and that the child shows up in the parent's `/api/v2/nodes` with its own data. Then the child's container restarts, the parent gets fresh samples from it again, and the plan has no changes.
 
-The same checks passed by hand in arm64 containers on Rocky Linux 10, Ubuntu 24.04 and Debian 13, and on Fedora 44. On Ubuntu 24.04, a child installed at 2.12.1 came up with every plugin on 2.12.1, and raising `netdata_version` to 2.12.2 upgraded them all in place. A claim with a made-up token and an unreachable `cloud_url` wrote `claim.conf` with mode `0640` and group `netdata`, kept the token out of state, and setting `cloud_claim = false` removed the file again; claiming against Netdata Cloud itself wasn't tried.
+The same checks passed by hand in arm64 containers on Rocky Linux 10, Ubuntu 24.04 and Fedora 45 with 2.13.1, and earlier on Debian 13 and Fedora 44 with 2.12. On Rocky Linux 10 and Ubuntu 24.04, raising `netdata_version` from 2.12.2 to 2.13.1 upgraded the Agent in place and the child kept streaming to the parent. Its plugins moved with it, but one helper package stayed on 2.12.2: `netdata-user` on Ubuntu, `netdata-dashboard` on Rocky. A claim with a made-up token and an unreachable `cloud_url` wrote `claim.conf` with mode `0640` and group `netdata`, kept the token out of state, and setting `cloud_claim = false` removed the file again; claiming against Netdata Cloud itself wasn't tried.
 
 It was also applied to an Ubuntu 24.04 droplet as a parent, bound to its private address and `127.0.0.1`, and a Rocky Linux 10 droplet with SELinux enforcing as a child with `db_mode = "ram"`, streaming over the private network. The child appeared on the parent with its data, neither answered on its public address, and the audit log had no denials. After rebooting both, the plan had no changes and the same checks passed.
 
