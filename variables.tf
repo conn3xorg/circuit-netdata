@@ -35,12 +35,12 @@ variable "ssh_become" {
 
 variable "netdata_version" {
   type        = string
-  default     = "2.12.2"
-  description = "Netdata Agent release to install from Netdata's stable repository, such as \"2.12.2\". Raising it upgrades Netdata in place."
+  default     = "2.13.1"
+  description = "Netdata Agent release to install from Netdata's stable repository, such as \"2.13.1\". Raising it upgrades Netdata in place."
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+$", var.netdata_version))
-    error_message = "netdata_version must be a full release, such as \"2.12.2\"."
+    error_message = "netdata_version must be a full release, such as \"2.13.1\"."
   }
 }
 
